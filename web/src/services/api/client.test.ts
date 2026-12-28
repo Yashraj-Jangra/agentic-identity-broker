@@ -106,6 +106,19 @@ describe('apiClient', () => {
     });
   });
 
+  it('routes JSON array error bodies through the generic fallback', async () => {
+    apiClient.defaults.adapter = mockErrorResponse(400, ['invalid input']);
+
+    const err: unknown = await apiClient.get('/approvals/test').catch((e: unknown) => e);
+
+    expect(isApiError(err)).toBe(true);
+    expect(err).toMatchObject({
+      status: 400,
+      code: 'UNKNOWN_ERROR',
+    });
+    expect(err).not.toHaveProperty('0');
+  });
+
   it('maps error_description when message is absent', async () => {
     apiClient.defaults.adapter = mockErrorResponse(400, {
       error: 'invalid_grant',
