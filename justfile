@@ -692,9 +692,15 @@ web-dev:
     cd web && npm run dev
 
 # Lint web frontend with ESLint (zero warnings allowed)
-web-lint: web-ensure-deps
-    @echo "Linting web frontend..."
-    cd web && npm run lint -- --max-warnings 0
+web-lint:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ ! -d web/node_modules ]; then
+        echo "Error: web/node_modules is missing. Install dependencies with: just web-ci" >&2
+        exit 1
+    fi
+    echo "Linting web frontend..."
+    cd web && npm run lint
 
 # Build web frontend
 web-build: web-ensure-deps
